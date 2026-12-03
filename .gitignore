@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.demo-data/
+
+# Fichiers de travail, gardés sur ce PC seulement
+CLAUDE.md
+maquette/
+docs/prive/
+.claude/launch.json

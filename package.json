@@ -1,0 +1,21 @@
+{
+	"name": "wingrock-workspace",
+	"private": true,
+	"type": "module",
+	"description": "WingRock, compagnon de minage pour SC Telemetry Deck.",
+	"license": "MPL-2.0",
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"test": "node --test \"plugin/test/**/*.test.ts\"",
+		"typecheck": "tsc -p plugin",
+		"demo": "node plugin/src/main.ts --demo",
+		"demo:offline": "node plugin/src/main.ts --demo --offline",
+		"demo:mole": "node plugin/src/main.ts --demo --ship=ARGO_MOLE"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.4",
+		"typescript": "5.9"
+	}
+}

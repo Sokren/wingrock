@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 100 100" width="100" height="100" role="img">
+	<!-- © Sokren, tous droits réservés. Non couvert par la licence MPL-2.0 du projet : pas de réutilisation, même dans
+	     un fork (mettez votre propre icône). -->
+	<!-- WingRock, icône de la page (maquette-logo.html, variante A « Fissure ») : même aile
+	     que WingPulse, sans cadre, fond transparent ; la fissure de la roche qui cède est un trou dans l'aile. -->
+	<title>WingRock</title>
+	<defs>
+		<mask id="wr-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+			<path d="M60 16 L104 98 L60 82 L16 98 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+			<path d="M60 8 L54 38 L65 52 L55 68 L61 90 M65 52 L80 62" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+		</mask>
+	</defs>
+	<path d="M60 16 L104 98 L60 82 L16 98 Z" fill="#e2b84a" stroke="#e2b84a" stroke-width="4" stroke-linejoin="round" mask="url(#wr-cut)"/>
+</svg>

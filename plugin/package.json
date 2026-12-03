@@ -1,0 +1,9 @@
+{
+	"name": "wingrock-plugin",
+	"version": "0.2.0",
+	"private": true,
+	"type": "module",
+	"license": "MPL-2.0",
+	"description": "Plugin WingRock pour SC Telemetry Deck. Aucune dépendance npm.",
+	"engines": { "node": ">=24" }
+}
