@@ -22,7 +22,7 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
 
 ## Requirements
 
-- SC Telemetry Deck 0.4.0-beta.3 or later (plugin contract 1.16.0).
+- SC Telemetry Deck 0.4.0 or later (plugin contract 1.16.0).
 - Node.js 24 or later.
 - Internet access on the first launch, to download the mining data.
 
@@ -35,7 +35,8 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
    commands). WingRock asks for read access only. Tick the trust box, then select **Enable and start**.
 1. Open the WingRock page in the 🧩 tab.
 
-The app picks a free port for the page at each launch.
+The app picks a free port for the page at each launch. If **Check daily** is on in **⚙ Options → Updates**, the app tells
+you when a new WingRock version is out: unzip it the same way, then review it in **⚙ Options → Plugins**.
 
 From the source code: copy the `plugin` folder into `plugins` and rename it `WingRock`.
 

@@ -103,6 +103,7 @@ test("commandes en direct : même origine et JSON seulement ; save validé", asy
 test("plugin.json : contrat 1.16.0, lecture, droits exacts, port de page choisi par l'appli, commandes concordantes", () => {
 	const m = JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8"));
 	assert.equal(m.contract, "1.16.0");
+	assert.deepEqual(m.updates, { github: "Sokren/wingrock" }, "mises à jour annoncées par l'appli (releases GitHub)");
 	assert.equal(m.access, "read");
 	assert.deepEqual(m.rights, ["read.ship", "read.events"]);
 	assert.deepEqual(m.page, {}, "page sans port : l'appli en choisit un libre à chaque lancement");

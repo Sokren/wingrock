@@ -22,7 +22,7 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
 
 ## Prérequis
 
-- SC Telemetry Deck 0.4.0-beta.3 ou plus récent (contrat des plugins 1.16.0).
+- SC Telemetry Deck 0.4.0 ou plus récent (contrat des plugins 1.16.0).
 - Node.js 24 ou plus récent.
 - Un accès à internet au premier lancement, pour télécharger les données de minage.
 
@@ -36,7 +36,9 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
    **Activer et lancer**.
 1. Ouvre la page de WingRock dans l'onglet 🧩.
 
-L'appli choisit un port libre pour la page à chaque lancement.
+L'appli choisit un port libre pour la page à chaque lancement. Si **Vérifier chaque jour** est coché dans **⚙ Options →
+Mises à jour**, l'appli te prévient quand une nouvelle version de WingRock sort : dézippe-la de la même façon,
+puis revois-la dans **⚙ Options → Plugins**.
 
 Depuis le code source : copie le dossier `plugin` dans `plugins` et renomme-le `WingRock`.
 
