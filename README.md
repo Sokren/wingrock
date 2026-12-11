@@ -2,6 +2,10 @@
 
 [Français](README.fr.md)
 
+This is an unofficial Star Citizen fan site, not affiliated with the Cloud Imperium group of companies. All content on
+this site not authored by its host or users are property of their respective owners. Official Star Citizen site:
+[robertsspaceindustries.com](https://robertsspaceindustries.com).
+
 WingRock is a mining companion for Star Citizen. It runs as a plugin of the SC Telemetry Deck app. Enter the mass
 and resistance of a scanned rock, and WingRock tells you if you can fracture it alone, with a gadget, or as a group.
 

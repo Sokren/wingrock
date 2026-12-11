@@ -2,6 +2,13 @@
 
 [English](README.md)
 
+This is an unofficial Star Citizen fan site, not affiliated with the Cloud Imperium group of companies. All content on
+this site not authored by its host or users are property of their respective owners.
+
+Ceci est un site de fan non officiel de Star Citizen, sans lien avec le groupe de sociétés Cloud Imperium. Tout
+contenu de ce site qui n'est pas écrit par son hébergeur ou ses utilisateurs appartient à ses propriétaires respectifs.
+Site officiel de Star Citizen : [robertsspaceindustries.com](https://robertsspaceindustries.com).
+
 WingRock est un compagnon de minage pour Star Citizen. Il fonctionne comme plugin de l'appli SC Telemetry Deck. Entre
 la masse et la résistance d'une roche scannée : WingRock te dit si tu la casses seul, avec un gadget, ou à plusieurs.
 
