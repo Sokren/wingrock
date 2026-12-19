@@ -6,7 +6,7 @@ import { request } from "node:http";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
-import { checkAccess } from "../src/access.ts";
+import { canMine, checkAccess } from "../src/access.ts";
 import { buildCatalog } from "../src/catalog.ts";
 import { COMMAND_NAMES } from "../src/commands.ts";
 import { Engine } from "../src/engine.ts";
@@ -100,16 +100,22 @@ test("commandes en direct : même origine et JSON seulement ; save validé", asy
 	assert.ok(JSON.stringify(after).length < 16 * 1024, "réponse d'une commande ≤ 16 Ko (limite de l'appli)");
 });
 
-test("plugin.json : contrat 1.16.0, lecture, droits exacts, port de page choisi par l'appli, commandes concordantes", () => {
+test("plugin.json : contrat 1.20.0, pilotage plafonné au minage, droits exacts, port de page choisi par l'appli, commandes concordantes", () => {
 	const m = JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8"));
-	assert.equal(m.contract, "1.16.0");
+	assert.equal(m.contract, "1.20.0", "droit Minage et demande de droit : appli 0.5.0");
 	assert.deepEqual(m.updates, { github: "Sokren/wingrock" }, "mises à jour annoncées par l'appli (releases GitHub)");
-	assert.equal(m.access, "read");
-	assert.deepEqual(m.rights, ["read.ship", "read.events"]);
+	assert.equal(m.access, "pilot", "plafond du droit Minage (jamais pilot_full)");
+	assert.deepEqual(m.rights, ["read.ship", "read.events", "actions.spaceship_mining"]);
 	assert.deepEqual(m.page, {}, "page sans port : l'appli en choisit un libre à chaque lancement");
 	assert.ok(m.run.args.every((a: string) => !/^\d+$/.test(a)), "aucun port fixe dans les arguments");
 	assert.doesNotMatch(m.description, /127\.0\.0\.1/);
 	assert.deepEqual(Object.keys(m.commands).sort(), [...COMMAND_NAMES].sort());
+	// Règles de l'appli (src/web/plugins/manifest.ts) : sinon « plugin.json incomplet ou mal formé ».
+	for (const name of Object.keys(m.commands)) assert.match(name, /^[a-z][a-z0-9_.-]{0,39}$/, `nom de commande refusé par l'appli : ${name}`);
+	for (const c of Object.values<{ args?: Record<string, string> }>(m.commands))
+		for (const arg of Object.keys(c.args ?? {})) assert.match(arg, /^[A-Za-z][A-Za-z0-9_]{0,31}$/, `nom de paramètre refusé : ${arg}`);
+	assert.match(m.version, /^\d+\.\d+\.\d+$/);
+	assert.ok([...m.name].length <= 40 && [...m.description].length <= 200, "nom ≤ 40 et description ≤ 200 caractères");
 	for (const [, c] of Object.entries<{ args?: Record<string, string> }>(m.commands))
 		for (const type of Object.values(c.args ?? {})) assert.match(type, /^(string|integer|boolean|number)\??$/);
 });
@@ -123,11 +129,19 @@ test("port de la page : celui de l'appli d'abord, sinon l'argument, sinon 8811 ;
 	assert.equal(pagePort({}, ["99"]), null);
 });
 
-test("droits : exactement read.ship et read.events, clés inconnues ignorées", () => {
-	const me = (can: Record<string, unknown>) => ({ kind: "plugin", level: "read", can });
-	assert.equal(checkAccess(me({ "read.ship": true, "read.events": true, "futur.truc": false })), null);
+test("droits : read.ship et read.events obligatoires, Minage facultatif, rien d'autre, clés inconnues ignorées", () => {
+	const me = (can: Record<string, unknown>, level = "read") => ({ kind: "plugin", level, can });
+	const base = { "read.ship": true, "read.events": true };
+	assert.equal(checkAccess(me({ ...base, "futur.truc": false })), null);
+	assert.equal(checkAccess(me({ ...base, "actions.spaceship_mining": false }, "pilot")), null, "Minage décoché");
+	assert.equal(checkAccess(me({ ...base, "actions.spaceship_mining": true }, "pilot")), null, "Minage accordé");
+	assert.equal(canMine(me({ ...base, "actions.spaceship_mining": true }, "pilot")), true);
+	assert.equal(canMine(me(base)), false);
 	assert.match(checkAccess(me({ "read.ship": true }))!, /read\.events/);
-	assert.match(checkAccess(me({ "read.ship": true, "read.events": true, "read.character": true }))!, /en trop/);
+	assert.match(checkAccess(me({ ...base, "read.character": true }))!, /en trop/);
+	assert.match(checkAccess(me({ ...base, "actions.spaceship_power": true }, "pilot"))!, /en trop/);
+	assert.match(checkAccess(me({ ...base, "actions.dangerous": true }, "pilot"))!, /en trop/);
+	assert.match(checkAccess(me(base, "pilot_full"))!, /pilot/);
 	assert.match(checkAccess({ kind: "plugin", level: "control", can: {} })!, /read/);
 	assert.match(checkAccess(null)!, /illisible/);
 });

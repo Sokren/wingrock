@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-// Flux de l'appli (`GET /api/v1/events`, jeton dans l'en-tête), lu seulement pour les commandes de la page
-// (`page.command`). Reconnexion avec délai croissant plafonné à 30 s.
+// Flux de l'appli (`GET /api/v1/events`, jeton dans l'en-tête), lu pour les commandes de la page (`page.command`),
+// les droits qui changent (`access`) et la réponse du joueur à une demande de droit (`rights.answer`).
+// Reconnexion avec délai croissant plafonné à 30 s.
 
 export interface PageCommand {
 	id: string;
@@ -13,7 +14,14 @@ export interface SseOptions {
 	readonly token: string;
 	readonly onCommand: (msg: PageCommand) => void;
 	readonly onRefused?: () => void;
+	/** Droits changés (envoyé en premier à chaque ouverture du flux) : relire `GET /api/v1/access/me`. */
+	readonly onAccess?: () => void;
+	/** Réponse du joueur : `{ granted: […], refused: […] }`. */
+	readonly onRightsAnswer?: (data: unknown) => void;
 }
+
+/** Événements du flux utiles au plugin (les autres sont ignorés). */
+export type AppEvent = { kind: "command"; command: PageCommand } | { kind: "access" } | { kind: "rights"; data: unknown };
 
 const ID = /^[0-9a-f]{32}$/;
 function isCommand(x: unknown): x is PageCommand {
@@ -22,8 +30,8 @@ function isCommand(x: unknown): x is PageCommand {
 	return typeof o.id === "string" && ID.test(o.id) && typeof o.command === "string";
 }
 
-/** Découpe un flux SSE en événements `page.command` valides. Exporté pour les tests. */
-export function* commandsIn(buffer: { text: string }): Generator<PageCommand> {
+/** Découpe un flux SSE en événements utiles. Exporté pour les tests. */
+export function* eventsIn(buffer: { text: string }): Generator<AppEvent> {
 	let i: number;
 	while ((i = buffer.text.indexOf("\n\n")) >= 0) {
 		const block = buffer.text.slice(0, i);
@@ -34,14 +42,25 @@ export function* commandsIn(buffer: { text: string }): Generator<PageCommand> {
 			if (line.startsWith("event:")) event = line.slice(6).trim();
 			else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
 		}
-		if (event !== "page.command" || data.length === 0) continue;
-		try {
-			const json: unknown = JSON.parse(data.join("\n"));
-			if (isCommand(json)) yield json;
-		} catch {
-			/* illisible : ignoré */
+		if (event === "access") {
+			yield { kind: "access" };
+			continue;
 		}
+		if ((event !== "page.command" && event !== "rights.answer") || data.length === 0) continue;
+		let json: unknown;
+		try {
+			json = JSON.parse(data.join("\n"));
+		} catch {
+			continue; // illisible : ignoré
+		}
+		if (event === "rights.answer") yield { kind: "rights", data: json };
+		else if (isCommand(json)) yield { kind: "command", command: json };
 	}
+}
+
+/** Seulement les commandes de la page bien formées. */
+export function* commandsIn(buffer: { text: string }): Generator<PageCommand> {
+	for (const e of eventsIn(buffer)) if (e.kind === "command") yield e.command;
 }
 
 export class AppStream {
@@ -85,7 +104,11 @@ export class AppStream {
 					if (done) break;
 					buf.text += dec.decode(value, { stream: true });
 					if (buf.text.length > 4_000_000) throw new Error("événement trop gros");
-					for (const c of commandsIn(buf)) this.#o.onCommand(c);
+					for (const e of eventsIn(buf)) {
+						if (e.kind === "command") this.#o.onCommand(e.command);
+						else if (e.kind === "access") this.#o.onAccess?.();
+						else this.#o.onRightsAnswer?.(e.data);
+					}
 				}
 			} catch {
 				/* coupure : on réessaie */

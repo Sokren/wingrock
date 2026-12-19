@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Ce que le plugin garde dans son dossier de données (`SC_TELEMETRY_DATA_DIR`, seul dossier où il peut écrire) :
 // - `catalog.json` : dernière copie des données du wiki, servie hors ligne ;
-// - `equip.json` : « Mes vaisseaux » (un équipement par vaisseau), le vaisseau affiché, la langue, le mode Auto.
+// - `equip.json` : « Mes vaisseaux » (un équipement par vaisseau), le vaisseau affiché, la langue, le mode Auto,
+//   l'option « Boutons de minage ».
 // Écriture d'un coup (fichier temporaire puis renommage). Fichier absent ou illisible : on fait sans.
 
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -82,6 +83,8 @@ export interface Equip {
 	lang: "fr" | "en" | null;
 	/** Vaisseau suivi automatiquement (celui où l'on monte en jeu) ; `false` : choisi à la main. */
 	shipAuto: boolean;
+	/** Option « Boutons de minage » allumée sur la page (le droit, lui, est accordé dans l'appli). */
+	mining: boolean;
 }
 
 export const MAX_FLEET = 12;
@@ -92,7 +95,7 @@ export const counted = (fleet: readonly Loadout[]): number => fleet.filter((f) =
 export const MAX_NAME = 30;
 const MAX_EQUIP_FILE = 32_768;
 
-export const emptyEquip = (): Equip => ({ fleet: [], current: null, lang: null, shipAuto: true });
+export const emptyEquip = (): Equip => ({ fleet: [], current: null, lang: null, shipAuto: true, mining: false });
 
 const id = (x: unknown): string | null => (typeof x === "string" && ID_RE.test(x) ? x : null);
 const lasersOf = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) && x >= 1 && x <= 8 ? x : null);
@@ -128,7 +131,7 @@ export function cleanLoadout(x: unknown): Loadout | null {
 export function cleanEquip(x: unknown): Equip {
 	if (typeof x !== "object" || x === null) return emptyEquip();
 	const o = x as Record<string, unknown>;
-	const base = { lang: o.lang === "fr" || o.lang === "en" ? o.lang : null, shipAuto: o.shipAuto !== false } as const;
+	const base = { lang: o.lang === "fr" || o.lang === "en" ? o.lang : null, shipAuto: o.shipAuto !== false, mining: o.mining === true } as const;
 	if (!Array.isArray(o.fleet)) {
 		const old = cleanLoadout({ ...o, id: "s1", name: "", used: 1 });
 		// Sans vaisseau : c'était « toutes les têtes », repris comme carte fixe.

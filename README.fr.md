@@ -26,10 +26,12 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
   pour le choisir toi-même.
 - Page en anglais et en français, thèmes clair et sombre. Elle marche aussi sur tablette ou téléphone par l'appli.
 - Marche hors ligne après le premier lancement, avec les dernières données téléchargées.
+- **Boutons de minage** en option : modules 1 à 3, module permanent et fracture ⇄ extraction, sur une ligne sous
+  **Mes vaisseaux**. Éteints par défaut : allume-les dans **⚙ Options** sur la page (voir [Boutons de minage](#boutons-de-minage)).
 
 ## Prérequis
 
-- SC Telemetry Deck 0.4.0 ou plus récent (contrat des plugins 1.16.0).
+- SC Telemetry Deck 0.5.0 ou plus récent (contrat des plugins 1.20.0). WingRock 0.2.1 marche toujours avec l'appli 0.4.0.
 - Node.js 24 ou plus récent.
 - Un accès à internet au premier lancement, pour télécharger les données de minage.
 
@@ -37,15 +39,20 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
 
 1. Télécharge `WingRock-X.Y.Z.zip` depuis la page **Releases** du dépôt GitHub.
 1. Dézippe-le dans le dossier `plugins`, à côté de l'appli SC Telemetry Deck : tu obtiens `plugins/WingRock`.
-1. Dans l'appli, va dans **⚙ Options → Plugins** et sélectionne **Activer…** à côté de WingRock.
-1. Vérifie les droits demandés : `read.ship` (pour suivre ton vaisseau) et `read.events` (pour recevoir les commandes
-   de la page). WingRock demande seulement un accès en lecture. Coche la case de confiance, puis sélectionne
-   **Activer et lancer**.
+1. Dans l'appli, va dans **⚙ Options → Connexions → Plugins** et sélectionne **Activer…** à côté de WingRock.
+1. Vérifie les droits demandés :
+   - `read.ship`, pour suivre ton vaisseau ;
+   - `read.events`, pour recevoir les commandes de la page et ta réponse à une demande de droit ;
+   - **Minage (modules, type de laser)**, seulement pour les boutons de minage facultatifs. Décoche-le si tu n'en veux
+     pas : WingRock ne fait alors que lire.
+
+   WingRock demande le niveau **Pilotage** seulement comme plafond de ce droit de minage : il n'envoie jamais d'autre
+   action. Coche la case de confiance, puis sélectionne **Activer et lancer**.
 1. Ouvre la page de WingRock dans l'onglet 🧩.
 
-L'appli choisit un port libre pour la page à chaque lancement. Si **Vérifier chaque jour** est coché dans **⚙ Options →
-Mises à jour**, l'appli te prévient quand une nouvelle version de WingRock sort : dézippe-la de la même façon,
-puis revois-la dans **⚙ Options → Plugins**.
+L'appli choisit un port libre pour la page à chaque lancement. Si **Vérifier chaque jour** est coché dans
+**⚙ Options → Système → Mises à jour**, l'appli te prévient quand une nouvelle version de WingRock sort : dézippe-la
+de la même façon, puis revois-la dans **⚙ Options → Connexions → Plugins**.
 
 Depuis le code source : copie le dossier `plugin` dans `plugins` et renomme-le `WingRock`.
 
@@ -58,6 +65,25 @@ Depuis le code source : copie le dossier `plugin` dans `plugins` et renomme-le `
 1. Lis le verdict.
 
 Pour savoir comment le résultat est calculé, sélectionne **À propos du calcul** en bas de la page.
+
+## Boutons de minage
+
+Les boutons de minage envoient les actions du jeu du groupe **Minage** de l'appli, comme une touche du clavier :
+
+- **Module 1**, **Module 2**, **Module 3** : utilisent les modules actifs. Un module que la tête n'a pas est grisé.
+- **Permanent** : le module permanent.
+- **Fracture ⇄ Extraction** : bascule le mode du laser. Le jeu ne dit pas quel mode est actif, donc le bouton n'affiche
+  aucun état.
+
+Pour les allumer :
+
+1. Sur la page de WingRock, sélectionne **⚙ Options**, puis allume **Boutons de minage**.
+1. Si le droit n'est pas encore accordé, WingRock le demande. Accepte-le sur le PC, dans
+   **⚙ Options → Connexions → Plugins**, sous **Demande ton attention**.
+1. La barre **Minage** s'affiche sous **Mes vaisseaux**.
+
+Si tu refuses, WingRock peut redemander au bout de 30 minutes : éteins puis rallume l'option. WingRock n'envoie jamais
+le largage de la cargaison volatile : il reste dans la vue Minage de l'appli.
 
 ## Comment marche le calcul
 
@@ -118,6 +144,8 @@ Puis ouvre `http://127.0.0.1:8811`. Autres modes :
 
 - `npm run demo:offline` : utilise seulement la copie locale des données.
 - `npm run demo:mole` : fait comme si tu étais assis dans un ARGO MOLE.
+- `node plugin/src/main.ts --demo --mining=refuse` : le joueur simulé refuse le droit de minage (accordé au bout de
+  2,5 s sinon). Les actions sont seulement écrites dans la console.
 
 Les données de démo vont dans `.demo-data/`, que Git ignore.
 

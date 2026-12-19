@@ -23,10 +23,12 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
   yourself.
 - Page in English and French, with light and dark themes. It also works on a tablet or phone through the app.
 - Works offline after the first launch, with the last downloaded data.
+- Optional **mining buttons**: modules 1 to 3, permanent module, and fracture ⇄ extraction, on one line under
+  **My ships**. Off by default: turn them on in **⚙ Options** on the page (see [Mining buttons](#mining-buttons)).
 
 ## Requirements
 
-- SC Telemetry Deck 0.4.0 or later (plugin contract 1.16.0).
+- SC Telemetry Deck 0.5.0 or later (plugin contract 1.20.0). WingRock 0.2.1 still works with the app 0.4.0.
 - Node.js 24 or later.
 - Internet access on the first launch, to download the mining data.
 
@@ -34,13 +36,20 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
 
 1. Download `WingRock-X.Y.Z.zip` from the GitHub repository's **Releases** page.
 1. Unzip it into the `plugins` folder next to the SC Telemetry Deck app: you get `plugins/WingRock`.
-1. In the app, go to **⚙ Options → Plugins** and select **Enable…** next to WingRock.
-1. Check the rights it asks for: `read.ship` (to follow your ship) and `read.events` (to receive the page's
-   commands). WingRock asks for read access only. Tick the trust box, then select **Enable and start**.
+1. In the app, go to **⚙ Options → Connections → Plugins** and select **Enable…** next to WingRock.
+1. Check the rights it asks for:
+   - `read.ship`, to follow your ship;
+   - `read.events`, to receive the page's commands and your answer to a rights request;
+   - **Mining (modules, laser type)**, only for the optional mining buttons. Untick it if you do not want them:
+     WingRock then only reads.
+
+   WingRock asks for the **Pilot** level only as the ceiling of that mining right: it never sends any other action.
+   Tick the trust box, then select **Enable and start**.
 1. Open the WingRock page in the 🧩 tab.
 
-The app picks a free port for the page at each launch. If **Check daily** is on in **⚙ Options → Updates**, the app tells
-you when a new WingRock version is out: unzip it the same way, then review it in **⚙ Options → Plugins**.
+The app picks a free port for the page at each launch. If **Check daily** is on in
+**⚙ Options → System → Updates**, the app tells you when a new WingRock version is out: unzip it the same way, then
+review it in **⚙ Options → Connections → Plugins**.
 
 From the source code: copy the `plugin` folder into `plugins` and rename it `WingRock`.
 
@@ -53,6 +62,25 @@ From the source code: copy the `plugin` folder into `plugins` and rename it `Win
 1. Read the verdict.
 
 To learn how the result is computed, select **About the calculation** at the bottom of the page.
+
+## Mining buttons
+
+The mining buttons send the game actions of the app's **Mining** group, like a keyboard key:
+
+- **Module 1**, **Module 2**, **Module 3**: use the active modules. A module that the head does not have is greyed out.
+- **Permanent**: the permanent module.
+- **Fracture ⇄ Extraction**: switches the laser mode. The game does not say which mode is on, so the button shows no
+  state.
+
+To turn them on:
+
+1. On the WingRock page, select **⚙ Options**, then turn on **Mining buttons**.
+1. If the right is not granted yet, WingRock asks for it. Accept it on the PC, in
+   **⚙ Options → Connections → Plugins**, under **Needs your attention**.
+1. The **Mining** bar shows under **My ships**.
+
+If you refuse, WingRock can ask again after 30 minutes: turn the option off and on. WingRock never sends the
+volatile cargo jettison: it stays in the app's Mining view.
 
 ## How the calculation works
 
@@ -113,6 +141,8 @@ Then open `http://127.0.0.1:8811`. Other modes:
 
 - `npm run demo:offline`: uses only the local copy of the data.
 - `npm run demo:mole`: acts as if you sat in an ARGO MOLE.
+- `node plugin/src/main.ts --demo --mining=refuse`: the simulated player refuses the mining right (granted after
+  2.5 s by default). Actions are only written to the console.
 
 Demo data goes to `.demo-data/`, which Git ignores.
 

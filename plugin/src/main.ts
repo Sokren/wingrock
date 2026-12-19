@@ -3,15 +3,17 @@
 // données du wiki (ou reprend la copie locale), lit le vaisseau sur demande de la page.
 //
 // Port de la page : `SC_TELEMETRY_PAGE_PORT` donné par l'appli (voir `port.ts`).
-// Mode démo, sans l'appli : `node plugin/src/main.ts --demo [port] [--offline] [--ship=ARGO_MOLE]` (8811 par défaut)
+// Mode démo, sans l'appli : `node plugin/src/main.ts --demo [port] [--offline] [--ship=ARGO_MOLE] [--mining=refuse]`
+// (8811 par défaut ; boutons de minage : accord simulé après 2,5 s, ou refus avec `--mining=refuse`)
 // (données gardées dans `.demo-data/` à la racine du dépôt, ou dans `SC_TELEMETRY_DATA_DIR`).
 
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkAccess } from "./access.ts";
+import { canMine, checkAccess } from "./access.ts";
 import { reasonOf, runCommand } from "./commands.ts";
 import { Engine } from "./engine.ts";
+import { Mining } from "./mining.ts";
 import { pagePort } from "./port.ts";
 import { matchShip, readGameShip } from "./ship.ts";
 import { AppStream } from "./sse.ts";
@@ -38,22 +40,30 @@ async function main(): Promise<void> {
 	const url = process.env.SC_TELEMETRY_URL;
 	const token = process.env.SC_TELEMETRY_TOKEN;
 	let dataDir = process.env.SC_TELEMETRY_DATA_DIR;
+	let mayMine = false;
 
 	if (!demo) {
 		if (!url || !token) quit("Lancé hors de l'appli : SC_TELEMETRY_URL et SC_TELEMETRY_TOKEN manquent (essai sans l'appli : --demo).");
 		const r = await fetch(new URL("/api/v1/access/me", url), { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
 		if (!r || !r.ok) quit("L'appli ne répond pas à /api/v1/access/me.");
-		const refusal = checkAccess(await r.json().catch(() => null));
+		const me: unknown = await r.json().catch(() => null);
+		const refusal = checkAccess(me);
 		if (refusal) quit(`Droits refusés : ${refusal}.`);
+		mayMine = canMine(me);
 	} else if (!dataDir) {
 		dataDir = join(here, "..", "..", ".demo-data");
 		mkdirSync(dataDir, { recursive: true });
 	}
 
+	const appLang = process.env.SC_TELEMETRY_LANG;
+	const mining = demo
+		? new Mining({ demoRefuse: argv.includes("--mining=refuse") })
+		: new Mining({ appUrl: url, token, lang: appLang, granted: mayMine });
 	const engine = new Engine({
+		mining,
 		dataDir,
 		download: offline ? () => Promise.reject(new Error("mode hors ligne (--offline)")) : () => downloadCatalog(),
-		appLang: process.env.SC_TELEMETRY_LANG,
+		appLang,
 		...(!demo && url && token
 			? { readShip: (ships) => readGameShip(url, token, ships) }
 			: demoShip
@@ -78,6 +88,8 @@ async function main(): Promise<void> {
 				);
 			},
 			onRefused: () => process.stderr.write("Flux de l'appli refusé : la page ne pourra pas envoyer de commandes.\n"),
+			onAccess: () => void mining.refresh(),
+			onRightsAnswer: (data) => mining.answer(data),
 		});
 		stream.start();
 		await announcePage(url, token, ui.port);

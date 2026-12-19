@@ -1,13 +1,14 @@
 {
 	"name": "WingRock",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"description": "Compagnon de minage : seul, avec un gadget ou à plusieurs ? Données : api.star-citizen.wiki. / Mining companion: solo, gadget or crew? Data: api.star-citizen.wiki.",
-	"access": "read",
+	"access": "pilot",
 	"rights": [
 		"read.ship",
-		"read.events"
+		"read.events",
+		"actions.spaceship_mining"
 	],
-	"contract": "1.16.0",
+	"contract": "1.20.0",
 	"updates": {
 		"github": "Sokren/wingrock"
 	},
@@ -45,6 +46,16 @@
 				"current": "string?"
 			}
 		},
-		"retry": {}
+		"retry": {},
+		"mining": {
+			"args": {
+				"on": "boolean"
+			}
+		},
+		"mine": {
+			"args": {
+				"action": "string"
+			}
+		}
 	}
 }

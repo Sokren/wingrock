@@ -115,6 +115,10 @@ const st = {
 	restored: false,
 	about: false,
 	saveOk: true,
+	/** Panneau ⚙ Options ouvert. */
+	opts: false,
+	/** Dernier message de la barre Minage : `{ cls, text }`. */
+	mineMsg: null,
 };
 
 const cat = () => (data && data.catalog) || null;
@@ -290,11 +294,106 @@ function header() {
 		build();
 	});
 	pick.classList.add("langs");
+	const gear = view && view.mining ? el("button", { type: "button", class: `btn gear${st.opts ? " on" : ""}`, text: t("options"), "aria-expanded": st.opts ? "true" : "false", onclick: () => {
+		st.opts = !st.opts;
+		build();
+	} }) : null;
 	return el("header", { class: "top" },
 		el("h1", { class: "brand" }, el("img", { src: "logo.svg", alt: "", width: "30", height: "30" }), el("span", { class: "name", text: "WingRock" })),
 		el("span", { class: "sp" }),
 		pick,
+		gear,
 	);
+}
+
+// ---------- options et boutons de minage ----------
+/** État des boutons de minage : option allumée sur la page, droit accordé dans l'appli, demande en cours. */
+const mining = () => (view && view.mining && typeof view.mining === "object" ? view.mining : null);
+const miningShown = () => !!(view && view.equip && view.equip.mining === true);
+const clock = (ms) => new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+
+function mineState() {
+	const m = mining();
+	if (!m || !miningShown()) return null;
+	if (m.granted) return ["ok", t("mineGranted")];
+	if (m.request === "pending") return ["warn", t("minePending")];
+	if (m.request === "refused") return ["bad", t("mineRefused", m.retryAt ? clock(m.retryAt) : "—")];
+	if (m.request === "blocked") return ["bad", t("mineBlocked")];
+	if (m.request === "error") return ["bad", t("mineError")];
+	return ["warn", t("mineNoRight")];
+}
+
+function optionsBox() {
+	const box = el("input", { type: "checkbox", role: "switch", "aria-label": t("mineOpt") });
+	box.checked = miningShown();
+	box.addEventListener("change", async () => {
+		box.disabled = true;
+		st.mineMsg = null;
+		await cmd("mining", { on: box.checked });
+		await poll(true);
+	});
+	const s = mineState();
+	return el("section", { class: "box opts" },
+		el("h2", { text: t("optsTitle") }),
+		el("div", { class: "opt" },
+			el("label", { class: "tg" }, box, el("i")),
+			el("div", { class: "t" }, el("b", { text: t("mineOpt") }), el("small", { text: t("mineOptText") }),
+				s ? el("div", { class: `hint ${s[0]}`, text: s[1] }) : null),
+		),
+	);
+}
+
+const NS = "http://www.w3.org/2000/svg";
+/** Icône en SVG construite élément par élément (jamais de HTML à partir de texte). */
+function svg(parts) {
+	const e = document.createElementNS(NS, "svg");
+	for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) e.setAttribute(k, v);
+	for (const [tag, attrs, text] of parts) {
+		const p = document.createElementNS(NS, tag);
+		for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, v);
+		if (text) p.textContent = text;
+		e.append(p);
+	}
+	return e;
+}
+const HEXA = ["path", { d: "M12 2.5 20.5 7.3v9.4L12 21.5 3.5 16.7V7.3Z" }];
+const ICON = {
+	mod: (n) => svg([HEXA, ["text", { x: "12", y: "16", "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: "currentColor", stroke: "none" }, String(n)]]),
+	perm: () => svg([HEXA, ["path", { d: "M8 12c0-1.5 1-2.3 2-2.3 2 0 2 4.6 4 4.6 1 0 2-.8 2-2.3s-1-2.3-2-2.3c-2 0-2 4.6-4 4.6-1 0-2-.8-2-2.3Z" }]]),
+	mode: () => svg([["path", { d: "M4 8h14l-3-3" }], ["path", { d: "M20 16H6l3 3" }]]),
+};
+
+/** Barre Minage, sous « Mes vaisseaux » : une ligne, une icône par bouton (icônes seules sur téléphone). Affichée si l'option et le droit y sont. */
+function mineBar() {
+	const m = mining();
+	if (!m || !m.granted || !miningShown()) return null;
+	const head = curHead();
+	const slots = head ? head.slots : 3;
+	const note = el("div", { class: `bar-note${st.mineMsg ? ` ${st.mineMsg.cls}` : ""}`, text: st.mineMsg ? st.mineMsg.text : t("mineHint"), "aria-live": "polite" });
+	const key = (action, icon, label, tip, cls, disabled) => {
+		const b = el("button", { type: "button", class: `ik${cls ? ` ${cls}` : ""}`, title: tip, "aria-label": tip, disabled }, icon, el("span", { text: label }));
+		b.addEventListener("click", async () => {
+			b.disabled = true;
+			const r = await cmd("mine", { action });
+			b.disabled = false;
+			const ok = !!(r && r.ok);
+			if (ok) {
+				b.classList.add("sent");
+				setTimeout(() => b.classList.remove("sent"), 600);
+			}
+			const why = (r && r.why) || "app";
+			st.mineMsg = ok ? { cls: "ok", text: t("mineSent", label) } : { cls: "warn", text: t("mineWhy")[why] || t("mineWhy").app };
+			note.className = `bar-note ${st.mineMsg.cls}`;
+			note.textContent = st.mineMsg.text;
+			if (!ok && why === "right") await poll(true);
+		});
+		return b;
+	};
+	const row = el("div", { class: "bar" }, el("div", { class: "lead", text: t("mineLead") }));
+	for (let i = 1; i <= 3; i++) row.append(key(`m${i}`, ICON.mod(i), t("mineMod", i), i <= slots ? t("mineMod", i) : t("mineModOff", i), "", i > slots));
+	row.append(key("perm", ICON.perm(), t("minePerm"), t("minePermTip"), "", false));
+	row.append(key("mode", ICON.mode(), t("mineMode"), t("mineModeTip"), "mode", false));
+	return el("section", { class: "box minebar", "aria-label": t("mineLead") }, row, note);
 }
 
 function build() {
@@ -316,9 +415,11 @@ function build() {
 	normalize();
 	app.append(el("div", { class: "page" },
 		header(),
+		st.opts && mining() ? optionsBox() : null,
 		el("p", { class: "sub", text: t("sub") }),
 		data.source === "cache" ? el("div", { class: "banner" }, el("b", { text: `📦 ${t("cacheTitle")} ` }), t("cacheText", ago(c.fetchedAt))) : null,
 		fleetBar(c),
+		mineBar(),
 		el("div", { class: "grid3" }, equipBox(c), rockBox(), verdictBox()),
 		footer(c),
 		st.about ? aboutBox() : null,
@@ -674,6 +775,7 @@ function footer(c) {
 	return el("div", { class: "foot" },
 		el("span", { text: bits.join(" · ") }),
 		el("span", { text: t("formula") }),
+		el("span", { class: "fan", text: t("fan") }),
 		el("button", { type: "button", class: "linkbtn", text: t("about"), onclick: () => {
 			st.about = !st.about;
 			build();
@@ -743,6 +845,7 @@ function followGame() {
 // ---------- boucle ----------
 let lastRev = null;
 let lastGame = null;
+let lastMining = null;
 
 async function poll(force) {
 	const v = await cmd("view");
@@ -774,6 +877,11 @@ async function poll(force) {
 			lastGame = game;
 			// Mode Auto : on prend le vaisseau où l'on vient de monter (s'il a un laser de minage connu).
 			if (st.shipAuto) followGame();
+			rebuild = true;
+		}
+		const mk = JSON.stringify([v.mining, v.equip && v.equip.mining]);
+		if (mk !== lastMining) {
+			lastMining = mk;
 			rebuild = true;
 		}
 		if (first) rebuild = true;

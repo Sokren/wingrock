@@ -4,6 +4,7 @@
 
 import type { Catalog } from "./catalog.ts";
 import { type DataState, type Equip, type Loadout, ALL_ID, MAX_FLEET, counted, loadData, readEquip, writeEquip } from "./store.ts";
+import type { Mining, MiningView } from "./mining.ts";
 import { type GameShip, NO_SHIP } from "./ship.ts";
 
 export interface EngineOptions {
@@ -14,6 +15,8 @@ export interface EngineOptions {
 	readonly appLang?: string | undefined;
 	/** Durée pendant laquelle le vaisseau lu reste valable (ms). */
 	readonly shipTtlMs?: number;
+	/** Boutons de minage (facultatifs). */
+	readonly mining?: Mining;
 }
 
 export class Engine {
@@ -72,7 +75,7 @@ export class Engine {
 	}
 
 	/** Ce que la page lit toutes les quelques secondes (petit : la réponse d'une commande est limitée à 16 Ko). */
-	async view(): Promise<{ rev: number; source: DataState["source"]; loading: boolean; error: string | null; game: boolean; ship: GameShip; equip: Equip }> {
+	async view(): Promise<{ rev: number; source: DataState["source"]; loading: boolean; error: string | null; game: boolean; ship: GameShip; equip: Equip; mining: MiningView | null }> {
 		return {
 			rev: this.#rev,
 			source: this.#data.source,
@@ -81,6 +84,7 @@ export class Engine {
 			game: this.#o.readShip !== undefined,
 			ship: await this.ship(),
 			equip: this.#equip,
+			mining: this.#o.mining?.view() ?? null,
 		};
 	}
 
@@ -118,6 +122,18 @@ export class Engine {
 		}
 		this.#equip = e;
 		return this.#write();
+	}
+
+	/** Option « Boutons de minage » : mémorisée ; allumée sans le droit, la demande part vers l'appli. */
+	async setMining(on: boolean): Promise<{ ok: boolean; mining: MiningView | null }> {
+		this.#equip = { ...this.#equip, mining: on };
+		const saved = this.#write();
+		const m = this.#o.mining;
+		return { ...saved, mining: m ? (on ? await m.ask() : m.view()) : null };
+	}
+
+	press(key: Parameters<Mining["press"]>[0]): ReturnType<Mining["press"]> {
+		return this.#o.mining ? this.#o.mining.press(key) : Promise.resolve({ ok: false, why: "right" });
 	}
 
 	async retry(): Promise<{ source: DataState["source"] }> {

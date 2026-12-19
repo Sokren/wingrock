@@ -7,6 +7,7 @@
 
 import { ID_RE } from "./catalog.ts";
 import type { Engine } from "./engine.ts";
+import { isMiningKey } from "./mining.ts";
 import { cleanName } from "./store.ts";
 
 type Args = Record<string, unknown>;
@@ -78,6 +79,16 @@ const COMMANDS: Record<string, (e: Engine, a: Args) => unknown> = {
 		return e.setPrefs({ lang: lang(a), shipAuto: optBool(a, "shipAuto"), current: cur === undefined ? undefined : cur === "" || cur === null ? null : reqId(a, "current") });
 	},
 	retry: (e) => e.retry(),
+	/** Option « Boutons de minage » (allumée : demande le droit si besoin). */
+	mining: (e, a) => {
+		if (typeof a.on !== "boolean") throw new Error("paramètre on invalide");
+		return e.setMining(a.on);
+	},
+	/** Un bouton de minage : clé de la liste fermée (`m1`, `m2`, `m3`, `perm`, `mode`), jamais un nom d'action. */
+	mine: (e, a) => {
+		if (!isMiningKey(a.action)) throw new Error("paramètre action invalide");
+		return e.press(a.action);
+	},
 };
 
 export const COMMAND_NAMES = Object.keys(COMMANDS);

@@ -97,9 +97,9 @@ test("Mes vaisseaux : relus tels quels, entrées douteuses écartées, nom netto
 			{ id: "s1", ship: "ARGO_MOLE", name: "Quantanium", head: "Mining_Laser_THCN_Helix_S2", modules: ["A", "B"], gadget: null, lasers: 2, used: 5 },
 			{ id: "s2", ship: null, name: "", head: null, modules: [], gadget: "G", lasers: null, used: 1 },
 		];
-		writeEquip(dir, { fleet, current: "s1", lang: "en", shipAuto: false });
+		writeEquip(dir, { fleet, current: "s1", lang: "en", shipAuto: false, mining: true });
 		// Ancien « Autre (toutes les têtes) » sans nom (s2) : repris comme carte fixe « Toutes les têtes ».
-		assert.deepEqual(readEquip(dir), { fleet: [fleet[0], { ...fleet[1], id: "all" }], current: "s1", lang: "en", shipAuto: false });
+		assert.deepEqual(readEquip(dir), { fleet: [fleet[0], { ...fleet[1], id: "all" }], current: "s1", lang: "en", shipAuto: false, mining: true });
 		writeFileSync(join(dir, "equip.json"), JSON.stringify({
 			fleet: [
 				{ id: "../x", ship: "ARGO_MOLE" },
@@ -115,6 +115,7 @@ test("Mes vaisseaux : relus tels quels, entrées douteuses écartées, nom netto
 			current: null,
 			lang: null,
 			shipAuto: true,
+			mining: false,
 		});
 		assert.equal(readFileSync(join(dir, "equip.json"), "utf8").includes("../"), true); // fichier laissé tel quel, juste ignoré
 	} finally {
@@ -131,9 +132,10 @@ test("ancien équipement (un seul) : repris comme premier vaisseau, rien n'est p
 			current: "s1",
 			lang: "fr",
 			shipAuto: false,
+			mining: false,
 		});
 		writeFileSync(join(dir, "equip.json"), JSON.stringify({ ship: null, head: null, lang: "en" }));
-		assert.deepEqual(readEquip(dir), { fleet: [], current: null, lang: "en", shipAuto: true });
+		assert.deepEqual(readEquip(dir), { fleet: [], current: null, lang: "en", shipAuto: true, mining: false });
 	} finally {
 		rmSync(dir, { recursive: true });
 	}
