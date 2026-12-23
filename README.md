@@ -12,6 +12,19 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
 > **Note:** WingRock uses a community formula, not an official one. CIG never published the fracture formula. The
 > result can be wrong, and the formula can change with game updates.
 
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Use](#use)
+- [Mining buttons](#mining-buttons)
+- [How the calculation works](#how-the-calculation-works)
+- [Data source](#data-source)
+- [Report a problem](#report-a-problem)
+- [Development](#development)
+- [License](#license)
+
 ## Features
 
 - Verdict for one rock: alone, with a gadget, or as a group, with a gauge and the power ratio.
@@ -29,12 +42,12 @@ and resistance of a scanned rock, and WingRock tells you if you can fracture it 
 ## Requirements
 
 - SC Telemetry Deck 0.5.0 or later (plugin contract 1.20.0). WingRock 0.2.1 still works with the app 0.4.0.
-- Node.js 24 or later.
+- Node.js 24 or later, only with `sc-telemetry-web.exe`. The portable version of the app already includes it.
 - Internet access on the first launch, to download the mining data.
 
 ## Install
 
-1. Download `WingRock-X.Y.Z.zip` from the GitHub repository's **Releases** page.
+1. Download `WingRock-X.Y.Z.zip` from the [Releases](https://github.com/Sokren/wingrock/releases) page.
 1. Unzip it into the `plugins` folder next to the SC Telemetry Deck app: you get `plugins/WingRock`.
 1. In the app, go to **⚙ Options → Connections → Plugins** and select **Enable…** next to WingRock.
 1. Check the rights it asks for:
@@ -145,6 +158,9 @@ Then open `http://127.0.0.1:8811`. Other modes:
   2.5 s by default). Actions are only written to the console.
 
 Demo data goes to `.demo-data/`, which Git ignores.
+
+**README rule:** both README files, English and French, always have a table of contents. At each release, read them again
+in full and compare every part with the code and the release notes, not only the new features.
 
 ## License
 

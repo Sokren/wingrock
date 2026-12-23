@@ -7,7 +7,7 @@ this site not authored by its host or users are property of their respective own
 
 Ceci est un site de fan non officiel de Star Citizen, sans lien avec le groupe de sociétés Cloud Imperium. Tout
 contenu de ce site qui n'est pas écrit par son hébergeur ou ses utilisateurs appartient à ses propriétaires respectifs.
-Site officiel de Star Citizen : [robertsspaceindustries.com](https://robertsspaceindustries.com).
+Site officiel de Star Citizen : [robertsspaceindustries.com](https://robertsspaceindustries.com).
 
 WingRock est un compagnon de minage pour Star Citizen. Il fonctionne comme plugin de l'appli SC Telemetry Deck. Entre
 la masse et la résistance d'une roche scannée : WingRock te dit si tu la casses seul, avec un gadget, ou à plusieurs.
@@ -15,13 +15,26 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
 > **Note :** WingRock utilise une formule de la communauté, pas une formule officielle. CIG n'a jamais publié la
 > formule de cassage. Le résultat peut être faux, et la formule peut changer avec les mises à jour du jeu.
 
+## Sommaire
+
+- [Fonctions](#fonctions)
+- [Prérequis](#prérequis)
+- [Installer](#installer)
+- [Utiliser](#utiliser)
+- [Boutons de minage](#boutons-de-minage)
+- [Comment marche le calcul](#comment-marche-le-calcul)
+- [Source des données](#source-des-données)
+- [Signaler un problème](#signaler-un-problème)
+- [Développement](#développement)
+- [Licence](#licence)
+
 ## Fonctions
 
 - Verdict pour une roche : seul, avec un gadget, ou à plusieurs, avec une jauge et le rapport de puissance.
 - Ton équipement : vaisseau, tête laser, modules, gadget et nombre de lasers sur la roche.
 - **Mes vaisseaux** : chaque vaisseau garde son équipement, avec un nom facultatif. Tu peux avoir plusieurs vaisseaux
   du même modèle. La page rouvre sur le dernier vaisseau utilisé.
-- Carte **Toutes les têtes**, toujours en premier : essaie n'importe quelle tête S1 ou S2 sans choisir de vaisseau.
+- Carte **Toutes les têtes**, toujours en premier : essaie n'importe quelle tête S1 ou S2 sans choisir de vaisseau.
 - Vaisseau **Auto** : WingRock prend le dernier vaisseau utilisé du modèle où tu montes en jeu. Passe sur **À la main**
   pour le choisir toi-même.
 - Page en anglais et en français, thèmes clair et sombre. Elle marche aussi sur tablette ou téléphone par l'appli.
@@ -32,13 +45,13 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
 ## Prérequis
 
 - SC Telemetry Deck 0.5.0 ou plus récent (contrat des plugins 1.20.0). WingRock 0.2.1 marche toujours avec l'appli 0.4.0.
-- Node.js 24 ou plus récent.
+- Node.js 24 ou plus récent, seulement avec `sc-telemetry-web.exe`. La version portable de l'appli le contient déjà.
 - Un accès à internet au premier lancement, pour télécharger les données de minage.
 
 ## Installer
 
-1. Télécharge `WingRock-X.Y.Z.zip` depuis la page **Releases** du dépôt GitHub.
-1. Dézippe-le dans le dossier `plugins`, à côté de l'appli SC Telemetry Deck : tu obtiens `plugins/WingRock`.
+1. Télécharge `WingRock-X.Y.Z.zip` depuis la page [Releases](https://github.com/Sokren/wingrock/releases).
+1. Dézippe-le dans le dossier `plugins`, à côté de l'appli SC Telemetry Deck : tu obtiens `plugins/WingRock`.
 1. Dans l'appli, va dans **⚙ Options → Connexions → Plugins** et sélectionne **Activer…** à côté de WingRock.
 1. Vérifie les droits demandés :
    - `read.ship`, pour suivre ton vaisseau ;
@@ -51,10 +64,10 @@ la masse et la résistance d'une roche scannée : WingRock te dit si tu la cass
 1. Ouvre la page de WingRock dans l'onglet 🧩.
 
 L'appli choisit un port libre pour la page à chaque lancement. Si **Vérifier chaque jour** est coché dans
-**⚙ Options → Système → Mises à jour**, l'appli te prévient quand une nouvelle version de WingRock sort : dézippe-la
+**⚙ Options → Système → Mises à jour**, l'appli te prévient quand une nouvelle version de WingRock sort : dézippe-la
 de la même façon, puis revois-la dans **⚙ Options → Connexions → Plugins**.
 
-Depuis le code source : copie le dossier `plugin` dans `plugins` et renomme-le `WingRock`.
+Depuis le code source : copie le dossier `plugin` dans `plugins` et renomme-le `WingRock`.
 
 ## Utiliser
 
@@ -149,9 +162,12 @@ Puis ouvre `http://127.0.0.1:8811`. Autres modes :
 
 Les données de démo vont dans `.demo-data/`, que Git ignore.
 
+**Règle des README :** les deux README, anglais et français, ont toujours un sommaire. À chaque version, relis-les en entier
+et compare chaque partie au code et aux notes de version, pas seulement les nouveautés.
+
 ## Licence
 
 Le code source est sous [Mozilla Public License 2.0](LICENSE) (MPL 2.0).
 
-**Logo :** © Sokren, tous droits réservés. Il n'est pas couvert par la licence du projet : on ne peut pas le
-réutiliser, y compris dans un fork (mettez votre propre icône). Cela concerne `plugin/ui/logo.svg`.
+**Logo :** © Sokren, tous droits réservés. Il n'est pas couvert par la licence du projet : tu ne peux pas le
+réutiliser, y compris dans un fork (mets ta propre icône). Cela concerne `plugin/ui/logo.svg`.
